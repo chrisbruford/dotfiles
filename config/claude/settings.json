@@ -119,7 +119,7 @@
     "spec-deliver": {
       "source": {
         "source": "github",
-        "repo": "LiberisFinance/spec-deliver-claude-plugin"
+        "repo": "chrisbruford/spec-deliver"
       }
     }
   },
