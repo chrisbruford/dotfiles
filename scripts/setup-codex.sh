@@ -21,6 +21,6 @@ for skill in azure-ad-sso liberis-brand pr-merge-ready tracey; do
 done
 
 # --- Codex-only skills (deliver variant, tmux-deliver-agent): copy directly ---
-rsync -a "$CODEX_SRC/skills/" "$CODEX_DIR/skills/"
+cp -a "$CODEX_SRC/skills/." "$CODEX_DIR/skills/"
 
 echo "codex: configuration applied"

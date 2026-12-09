@@ -33,7 +33,7 @@ fi
 cp "$CLAUDE_SRC/agents/"*.md "$CLAUDE_DIR/agents/"
 
 # --- Skills ---
-rsync -a "$CLAUDE_SRC/skills/" "$CLAUDE_DIR/skills/"
+cp -a "$CLAUDE_SRC/skills/." "$CLAUDE_DIR/skills/"
 
 # --- Hooks ---
 cp "$CLAUDE_SRC/hooks/langfuse_hook.py" "$CLAUDE_DIR/hooks/langfuse_hook.py"
