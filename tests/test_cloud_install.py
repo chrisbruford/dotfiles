@@ -29,6 +29,7 @@ STUBS = {
     "usermod": "",
     "chsh": "",
     "apt-get": "",
+    "brew": "",  # macOS takes the brew path where Linux takes apt-get
     "curl": "",
     "claude": "",
     "zsh": "",
@@ -115,7 +116,7 @@ class CloudModeTests(unittest.TestCase):
 
         # The harness owns git identity and signing; personal shell setup is skipped.
         self.assertEqual(self.install.calls("git"), [])
-        for name in ("sudo", "usermod", "chsh", "apt-get", "curl"):
+        for name in ("sudo", "usermod", "chsh", "apt-get", "brew", "curl"):
             self.assertEqual(self.install.calls(name), [], name)
         for dotfile in (".zshrc", ".zsh_aliases", ".p10k.zsh", ".bashrc"):
             self.assertFalse((home / dotfile).exists(), dotfile)
