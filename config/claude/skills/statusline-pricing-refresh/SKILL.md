@@ -5,7 +5,7 @@ description: Refresh the per-model Anthropic pricing table used by statusline.sh
 
 # Refresh statusline pricing table
 
-`~/.claude/statusline.sh` estimates the extra cost of cold-cache-expiry events using a per-model base-input-price table stored in `~/.claude/statusline-pricing.json`. That file has no automated update mechanism (cron jobs here aren't reliable background daemons — see the plan at `~/.claude/plans/anthropic-has-cheaper-prices-swirling-sprout.md` for why that was ruled out). Instead, the statusline shows a staleness warning once `verified_on` is more than 90 days old, and this skill is how you act on that warning.
+`~/.claude/statusline.sh` estimates the extra cost of cold-cache-expiry events using a per-model base-input-price table stored in `~/.claude/statusline-pricing.json`. That file has no automated update mechanism (cron jobs here are not reliable background daemons). Instead, the statusline shows a staleness warning once `verified_on` is more than 90 days old, and this skill is how you act on that warning.
 
 ## Steps
 

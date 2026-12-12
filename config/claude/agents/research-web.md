@@ -56,8 +56,8 @@ Return your findings in this exact format:
 ## Guidelines
 
 - Flag sources older than 2 years with a note about potential staleness
-- Prefer sources from 2024-2026 when available
+- Prefer sources from the last two years when they exist
 - If the topic is framework/language-specific, prioritize sources for that ecosystem
 - Do NOT make up or hallucinate URLs — only include URLs you actually visited
 - If a WebFetch fails, note it and move on rather than blocking
-- Keep total output under 2000 words — be concise and actionable
+- Report only what the caller needs to act on: findings with locations and evidence, no preamble

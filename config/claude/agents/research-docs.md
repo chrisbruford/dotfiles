@@ -73,5 +73,5 @@ Return your findings in this exact format, with one section per relevant library
 - Note version-specific behavior when relevant
 - If a library has been deprecated or has a successor, mention it
 - If Context7 is unavailable for a library, try WebFetch with the library's official docs URL
-- Keep total output under 2000 words — be concise and actionable
+- Report only what the caller needs to act on: findings with locations and evidence, no preamble
 - Do NOT suggest implementation changes — you are a research agent

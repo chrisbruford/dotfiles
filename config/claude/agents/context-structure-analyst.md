@@ -1,6 +1,6 @@
 ---
 name: context-structure-analyst
-description: "Specialist agent that performs deep structural analysis of a repository — tech stack, build system, directory layout, CI/CD, infrastructure, and environment requirements. Used by the /context-init skill to generate AI context files."
+description: "Specialist agent that performs deep structural analysis of a repository — tech stack, build system, directory layout, CI/CD, infrastructure, and environment requirements. Its findings feed AI context files (CLAUDE.md, AGENTS.md)."
 tools: Glob, Grep, Read, Bash
 model: sonnet
 color: orange
@@ -139,5 +139,5 @@ Return your findings in this exact format:
 - If a section has no findings, include it with "None detected" rather than omitting it
 - Prefer exact versions over ranges (e.g., "5.3.2" over "^5.0")
 - For commands, include the full invocation including flags
-- Keep total output under 3000 words — comprehensive but concise
+- Report only what the caller needs to act on: findings with locations and evidence, no preamble
 - Do NOT suggest changes — you are an analyst, not a modifier

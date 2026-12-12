@@ -1,6 +1,6 @@
 ---
 name: context-docs-analyst
-description: "Specialist agent that analyses existing documentation, README, API specs, ADRs, and AI context files in a repository. Used by the /context-init skill to generate AI context files."
+description: "Specialist agent that analyses existing documentation, README, API specs, ADRs, and AI context files in a repository. Its findings feed AI context files (CLAUDE.md, AGENTS.md)."
 tools: Glob, Grep, Read, Bash
 model: sonnet
 color: pink
@@ -167,5 +167,5 @@ Return your findings in this exact format:
 - Distinguish between auto-generated docs (JSDoc output, Swagger from code) and hand-written docs
 - Note the freshness of docs where possible (last modified dates, references to current vs outdated tech)
 - If documentation is sparse, that's an important finding — it means the AI context files need to be more comprehensive
-- Keep total output under 3000 words — comprehensive but concise
+- Report only what the caller needs to act on: findings with locations and evidence, no preamble
 - Do NOT suggest changes — you are an analyst, not a modifier

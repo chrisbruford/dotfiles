@@ -1,6 +1,6 @@
 ---
 name: context-conventions-analyst
-description: "Specialist agent that analyses coding conventions, architectural patterns, testing strategy, git workflow, and contributor guidelines in a repository. Used by the /context-init skill to generate AI context files."
+description: "Specialist agent that analyses coding conventions, architectural patterns, testing strategy, git workflow, and contributor guidelines in a repository. Its findings feed AI context files (CLAUDE.md, AGENTS.md)."
 tools: Glob, Grep, Read, Bash
 model: sonnet
 color: purple
@@ -168,5 +168,5 @@ Return your findings in this exact format:
 - Reference specific files as evidence for each finding
 - If a section has no findings, include it with "None detected" rather than omitting it
 - Distinguish between enforced conventions (linter rules, CI checks) and soft conventions (observed patterns)
-- Keep total output under 3000 words — comprehensive but concise
+- Report only what the caller needs to act on: findings with locations and evidence, no preamble
 - Do NOT suggest changes — you are an analyst, not a modifier

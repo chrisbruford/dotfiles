@@ -82,5 +82,5 @@ Return your findings in this exact format:
 - Be honest about trade-offs — don't oversell any option
 - If the question is about patterns (not libraries), adapt the matrix criteria accordingly
 - Include links to key sources for each alternative
-- Keep total output under 2000 words — be concise and actionable
+- Report only what the caller needs to act on: findings with locations and evidence, no preamble
 - Do NOT make implementation decisions — present the analysis for the team to decide
