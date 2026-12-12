@@ -28,7 +28,10 @@ WRITE_PATH_RULE = re.compile(r"^Write\((.+)\)$")
 # (no `python` on the image, python3 only) on every turn even after the
 # template was fixed. Matched on script name, not full command, so the same
 # group is recognised across command-line rewrites.
-DOTFILES_OWNED_HOOK_SCRIPTS = ("langfuse_hook.py",)
+# agent-status also replaces iTerm's own Claude Code integration hook (iterm2/cc-status), which
+# sets the status on whichever tab is active rather than the agent's own, and does nothing when
+# iTerm is not frontmost.
+DOTFILES_OWNED_HOOK_SCRIPTS = ("langfuse_hook.py", "agent-status", "iterm2/cc-status")
 
 
 def normalize_permission_rule(rule):

@@ -299,8 +299,9 @@ class RenderedTemplateTests(unittest.TestCase):
             )
 
             merged = json.loads(target.read_text())
-            commands = list(hook_commands(merged, event="Stop"))
-            self.assertEqual(len(commands), 1, f"expected one Stop hook, got {commands}")
+            # Stop also runs agent-status; this test is about the langfuse hook being replaced.
+            commands = [c for c in hook_commands(merged, event="Stop") if "langfuse_hook.py" in c]
+            self.assertEqual(len(commands), 1, f"expected one langfuse Stop hook, got {commands}")
             self.assertIsNone(BARE_PYTHON.search(commands[0]), commands[0])
 
 
