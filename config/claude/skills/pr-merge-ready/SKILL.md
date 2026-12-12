@@ -89,11 +89,11 @@ Report: "Branch updated — merged N commit(s) from base."
 
 Fetch all review comments and issue-level comments (already done in Phase 1). For each **unresolved thread**:
 
-### Skepticism filter — apply all three tests before acting
+### Skepticism filter
 
-A comment has merit if **at least two** of the following are true:
+A comment has merit if any of the following is true. Check each claim against the code before you agree with it:
 
-- It identifies a concrete bug, incorrect behaviour, or security risk. Always check for correctness, don't just agree
+- It identifies a concrete bug, incorrect behaviour, or security risk
 - It cites a project convention (CLAUDE.md, README, contributing guide) that the code violates
 - It asks a clarifying question whose answer would change the implementation
 
@@ -109,7 +109,7 @@ A comment does **not** have merit if it is:
 1. Read the referenced file and line(s).
 2. Make the smallest change that satisfies the concern.
 3. Do not gold-plate: fix only what the comment identifies.
-4. Commit the fix with a message like: `address review: <brief description>`.
+4. Commit the fix in the repo's commit format. Most repos run commitlint with Conventional Commits: use a real type (`fix:`, `test:`, `refactor:`, `docs:`, `chore:`), never `address review:`, start the subject with a lower-case word, keep the header at or under 100 characters, and put the review context in the body. Example: `fix: reject an empty name in the record form` with the body `Addresses the review comment on RecordForm.vue.`
 
 ### Responding to comments you do NOT fix
 
@@ -202,7 +202,8 @@ Before changing any code, reproduce the failing check locally. Mandatory — do 
 
    ```bash
    git add -A
-   git commit -m "fix ci: <describe what was broken>"
+   # Conventional Commits type, lower-case subject, header <= 100 chars; not "fix ci:"
+   git commit -m "fix: <describe what was broken>" -m "Fixes the <check name> CI check."
    git push
    ```
 
