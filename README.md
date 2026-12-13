@@ -60,7 +60,7 @@ install.sh                  Entry point
 .p10k.zsh                   Powerlevel10k prompt config
 config/
   .zshrc, .zsh_aliases      Zsh config (zshrc wraps `codex` as `codex --no-daemon`)
-  .tmux.conf                tmux config (mouse, no status bar, per-tab iTerm identity)
+  .tmux.conf                tmux config (mouse, no status bar, prefix hint, per-tab iTerm identity)
   iterm2/                   Herdr-style iTerm: tab launcher, profile generator, toolbelt panel
   claude/                   Claude Code user config (~/.claude)
     CLAUDE.md               Global instructions
