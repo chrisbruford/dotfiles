@@ -35,3 +35,18 @@ Before any destructive git operation (rebuild, force-push, rebase), always fetch
 For PR-merge-ready and deployment tasks, run TDD: add a regression test for every bug fix, verify CI is green before reporting done, and clearly flag the remaining human-approval blocker.
 
 ---
+
+---
+
+## Dotfiles
+
+My portable config lives in the dotfiles repo (github.com/chrisbruford/dotfiles, cloned at `~/repos/dotfiles`). Its `install.sh` overwrites the live copies on every run. A change made only to a live file is lost at the next install and is missing on my other machines.
+
+When you change local config that I would want on another machine, make the same change in the dotfiles repo:
+
+- Find the file that owns it in the repo README ("What it does" and "Layout"). The repo manages, among others: zsh (`~/.zshrc`, `~/.zsh_aliases`, `~/.p10k.zsh`), `~/.tmux.conf`, git defaults, `~/.vimrc`, Claude Code (`~/.claude`: CLAUDE.md, settings.json, hooks, agents, skills, status line), Codex (`~/.codex`: AGENTS.md, hooks.json, agents, skills) and iTerm2 (the Herdr profile, the toolbelt panel, the theme, the default profile, the toolbelt and the hotkey window).
+- Edit the repo's source file, not only the installed copy. Some files are templates (`__HOME__` in settings.json and hooks.json). Some are generated: iTerm's Herdr dynamic profile comes from `config/iterm2/herdr-profile.py`, and iTerm preferences come from `scripts/setup-iterm.sh`.
+- iTerm's Settings window saves to `com.googlecode.iterm2`, and `herdr-profile.py` overwrites the Herdr profile. Read the live value (`defaults read` or `defaults export`) and put it in one of those two files.
+- If the config is portable but the repo does not manage it yet, tell me and offer to add it.
+- Do not put a machine path, a secret or a token in the repo. Leave out settings that apply to one machine only (work credentials, caches).
+- Work on a branch from `origin/main` in a worktree and run the tests (`python3 -m unittest discover -s tests`). Commit, push or open a PR only when I ask.
