@@ -433,7 +433,8 @@ async def main(connection):
     await iterm2.tool.async_register_web_view_tool(connection, "Agents", "com.local.herdr-agents", False,
                                                    f"http://127.0.0.1:{PORT}/agents")
     async with server:
-        await server.serve_forever()
+        # Exit when iTerm quits or restarts, so the next AutoLaunch copy can take the port.
+        await connection.websocket.wait_closed()
 
 
 # Self-checks: title cleaning, the Host guard and the folder fence.
