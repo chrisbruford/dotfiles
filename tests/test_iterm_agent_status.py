@@ -8,6 +8,7 @@ Stdlib only, no network, no iTerm needed:
 The hook is installed on every platform, so it must do nothing outside an iTerm tab.
 Inside one it must target its own tab (iTerm's cc-status targeted the active tab).
 """
+import asyncio
 import importlib.machinery
 import importlib.util
 import json
@@ -158,6 +159,35 @@ class PanelGuardTests(unittest.TestCase):
         self.assertTrue(self.panels.host_ok({"host": f"127.0.0.1:{port}"}))
         self.assertFalse(self.panels.host_ok({"host": f"attacker.example:{port}"}))
         self.assertFalse(self.panels.host_ok({}))
+
+    def test_git_marks_roll_up_to_folders_and_keep_deleted_entries(self):
+        with tempfile.TemporaryDirectory() as root:
+            git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=root,
+                                            check=True, capture_output=True)
+            for f in ("mixed/keep.txt", "mixed/gone.txt", "old/x.txt", "old/sub/y.txt"):
+                (Path(root) / f).parent.mkdir(parents=True, exist_ok=True)
+                (Path(root) / f).write_text("1")
+            git("init", "-q")
+            git("add", ".")
+            git("commit", "-qm", "init")
+            (Path(root) / "mixed/keep.txt").write_text("2")
+            (Path(root) / "mixed/gone.txt").unlink()
+            subprocess.run(["rm", "-r", str(Path(root) / "old")], check=True)
+            (Path(root) / "new").mkdir()
+            (Path(root) / "new/z.txt").write_text("1")
+            self.panels.marks_cache.clear()
+            marks, dirs = asyncio.run(self.panels.git_marks(root))
+            self.assertEqual(marks, {"mixed/keep.txt": "M", "mixed/gone.txt": "D", "mixed": "M",
+                                     "old/x.txt": "D", "old/sub/y.txt": "D", "old/sub": "D", "old": "D",
+                                     "new/z.txt": "A", "new": "A"})
+            gone = self.panels.deleted_children(marks, dirs)
+            self.assertEqual(gone[""], [{"name": "old", "dir": True}])
+            self.assertEqual(gone["mixed"], [{"name": "gone.txt", "dir": False}])
+            self.assertEqual(sorted(g["name"] for g in gone["old"]), ["sub", "x.txt"])
+
+    def test_a_conflict_marks_its_folders_u(self):
+        marks, dirs = self.panels.roll_up({"a/b/c": "U", "a/d": "A"})
+        self.assertEqual((marks["a"], marks["a/b"], dirs), ("U", "U", {"a", "a/b"}))
 
 
 if __name__ == "__main__":
