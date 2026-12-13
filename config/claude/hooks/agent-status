@@ -1,0 +1,109 @@
+#!/usr/bin/python3 -I
+"""Claude Code / Codex hook: set this agent's iTerm Session Status, in Herdr's graphite colours.
+Installed on every platform by dotfiles; outside an iTerm tab (Linux, Coder, cloud) it does nothing.
+Codex calls it with --agent codex (~/.codex/hooks.json); the Agents panel shows its icon.
+
+Targets the hook's own session by ITERM_SESSION_ID (iTerm's cc-status targets the active
+session, so it mislabels tabs and does nothing when iTerm is not frontmost). Works in tmux:
+~/.tmux.conf passes each tab's ITERM_SESSION_ID into its tmux session.
+"""
+import json, os, subprocess, sys
+
+IT2 = os.path.expanduser("~/.config/iterm2/it2")
+COLOR = {"working": "#e5c07b", "waiting": "#f0705f", "error": "#f0705f", "done": "#76a8ff", "idle": "#696a6d"}
+
+
+def plan(e):
+    """(status, detail, turn_open) for a hook payload; status None = leave as is, "" = clear."""
+    ev = e.get("hook_event_name")
+    tool = e.get("tool_name") or ""
+    if ev == "SessionStart":
+        return "idle", "", False
+    if ev == "UserPromptSubmit":
+        return "working", "Thinking", True
+    if ev == "PreToolUse":
+        ti = e.get("tool_input") if isinstance(e.get("tool_input"), dict) else {}
+        cmd = ti.get("command")  # Codex shell tools give a command, not a description
+        cmd = " ".join(cmd) if isinstance(cmd, list) else cmd
+        return "working", ti.get("description") or cmd or tool, True
+    if ev == "PostToolUse":
+        return "working", None, True
+    if ev == "PermissionRequest" or (ev == "Notification" and (
+            e.get("notification_type") == "permission_prompt" or "permission" in (e.get("message") or "").lower())):
+        return "waiting", f"Needs permission: {tool}" if tool else "Needs your input", None
+    if ev == "Stop":
+        return "done", "", False
+    if ev == "Interrupt":  # Codex: the user pressed Esc mid-turn
+        return "idle", "", False
+    if ev == "StopFailure":
+        return "error", "Stopped with an error", False
+    if ev == "SessionEnd":
+        # /clear ends and restarts the session; clearing here could race the new SessionStart.
+        return (None, None, None) if e.get("reason") == "clear" else ("", "", False)
+    return None, None, None
+
+
+def from_codex_daemon():
+    """True when Codex runs this hook in its shared daemon, whose ITERM_SESSION_ID belongs to
+    whichever tab started the daemon. `codex --no-daemon` (the ~/.zshrc codex function, as
+    Herdr launches it) runs hooks in the tab's own process instead."""
+    pid = os.getppid()
+    for _ in range(4):  # hook <- shell <- codex process
+        try:
+            args = subprocess.run(["ps", "-o", "ppid=,args=", "-p", str(pid)], capture_output=True,
+                                  text=True, timeout=2).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if not args:
+            return False
+        ppid, _, cmd = args.partition(" ")
+        if "codex" in cmd and "app-server" in cmd:
+            return True
+        pid = int(ppid)
+    return False
+
+
+def main():
+    try:
+        e = json.load(sys.stdin)
+    except ValueError:
+        return
+    sid = os.environ.get("ITERM_SESSION_ID", "").partition(":")[2]
+    if not sid:
+        return  # not in iTerm
+    codex = sys.argv[1:3] == ["--agent", "codex"]
+    if codex and from_codex_daemon():
+        return  # its ITERM_SESSION_ID is another tab's: report nothing rather than the wrong tab
+    status, detail, turn = plan(e)
+    if status is None:
+        return
+    cmd = [IT2, "session", "set-status", "--session", sid, "--status", status]
+    if status:
+        cmd += ["--dot-color", COLOR[status], "--text-color", COLOR[status]]
+    if detail is not None:
+        cmd += ["--detail", detail[:120]]
+    if turn is not None:
+        cmd += ["--turn-open", "true" if turn else "false"]
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+    # user.agentCwd marks the session as an agent for the Agents panel and names its row:
+    # set while the agent runs, emptied when it exits. Fire and forget.
+    ev = e.get("hook_event_name")
+    cwd = "" if ev == "SessionEnd" else e.get("cwd") if ev in ("SessionStart", "UserPromptSubmit") else None
+    if cwd is not None:
+        app = "codex" if codex else "claude"  # which icon the panel shows
+        for var, val in (("user.agentCwd", cwd), ("user.agentApp", app)):
+            subprocess.Popen([IT2, "session", "set-var", var, val, "--session", sid],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+assert plan({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"description": "ls"}}) == ("working", "ls", True)
+assert plan({"hook_event_name": "Notification", "notification_type": "idle_prompt"}) == (None, None, None)
+assert plan({"hook_event_name": "SessionEnd"})[0] == ""
+assert plan({"hook_event_name": "PreToolUse", "tool_name": "shell", "tool_input": {"command": ["ls", "-la"]}})[1] == "ls -la"
+assert plan({"hook_event_name": "SessionEnd", "reason": "clear"}) == (None, None, None)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        pass  # a status hook must never block or fail the agent

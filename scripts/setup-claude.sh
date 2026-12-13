@@ -37,6 +37,9 @@ cp -a "$CLAUDE_SRC/skills/." "$CLAUDE_DIR/skills/"
 
 # --- Hooks ---
 cp "$CLAUDE_SRC/hooks/langfuse_hook.py" "$CLAUDE_DIR/hooks/langfuse_hook.py"
+# iTerm agent status (Session Status + the Agents panel); a no-op outside iTerm.
+cp "$CLAUDE_SRC/hooks/agent-status" "$CLAUDE_DIR/hooks/agent-status"
+chmod +x "$CLAUDE_DIR/hooks/agent-status"
 
 # --- settings.json: substitute __HOME__ with actual $HOME, then merge into the
 # live file on every run. Claude Code (and `claude plugin install` below) rewrites

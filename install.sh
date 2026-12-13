@@ -72,6 +72,7 @@ if ! $CLOUD; then
   cp "$DOTFILES_DIR/config/.zshrc"        "$HOME/.zshrc"
   cp "$DOTFILES_DIR/config/.zsh_aliases"  "$HOME/.zsh_aliases"
   cp "$DOTFILES_DIR/.p10k.zsh"            "$HOME/.p10k.zsh"
+  cp "$DOTFILES_DIR/config/.tmux.conf"    "$HOME/.tmux.conf"
 
   # --- Switch interactive bash sessions to zsh ---
   if ! grep -q '# dotfiles: exec zsh' ~/.bashrc 2>/dev/null; then
@@ -106,6 +107,11 @@ alias gst='git stash'
 alias gpop='git stash pop'
 EOF
   fi
+fi
+
+# --- iTerm2 Herdr-style workspace (macOS), non-fatal ---
+if ! $CLOUD && [[ "$(uname -s)" == "Darwin" ]]; then
+  "$DOTFILES_DIR/scripts/setup-iterm.sh" || echo "dotfiles: iTerm setup failed, continuing" >&2
 fi
 
 # --- Language servers onto PATH (cloud mode) ---

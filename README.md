@@ -43,12 +43,13 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 | Node | `scripts/setup-node.sh` | If `node` is not already available (on `PATH` or via an existing nvm), installs nvm and the LTS node and makes it the default; otherwise does nothing |
 | Node tools | `scripts/setup-node-tools.sh` | If `npm` is available, installs `typescript-language-server` and `typescript` (Claude `typescript-lsp` plugin) and `pyright` (Claude `pyright-lsp` plugin) into `~/.npm-global` (any missing ones only; on `PATH` via `config/.zshrc`, and kept across nvm node switches) |
 | dotnet tools | `scripts/setup-dotnet-tools.sh` | On macOS with Homebrew (a prerequisite), installs the .NET SDK if missing. If `dotnet` is then available, installs the `csharp-ls` global tool (needed by the Claude `csharp-lsp` plugin); `~/.dotnet/tools` is added to `PATH` in `config/.zshrc` |
-| Shell config | `install.sh` | Copies `config/.zshrc`, `config/.zsh_aliases`, `.p10k.zsh` to `$HOME`; adds bash fallback aliases and an `exec zsh` hook to `~/.bashrc` (not in cloud mode) |
+| Shell config | `install.sh` | Copies `config/.zshrc`, `config/.zsh_aliases`, `config/.tmux.conf`, `.p10k.zsh` to `$HOME`; adds bash fallback aliases and an `exec zsh` hook to `~/.bashrc` (not in cloud mode) |
 | Tools on PATH | `scripts/link-tools.sh` | Cloud mode only: links the npm and dotnet tools above into `/usr/local/bin` |
 | Vim | `install.sh` | Writes a minimal `~/.vimrc` |
 | Claude Code | `scripts/setup-claude.sh` | Syncs `config/claude/` into `~/.claude/` |
 | Claude plugins | `scripts/setup-claude-plugins.sh` | Installs plugins (and their marketplaces) listed in `config/claude/plugins.json` |
-| Codex CLI | `scripts/setup-codex.sh` | Syncs `config/codex/` into `~/.codex/` |
+| Codex CLI | `scripts/setup-codex.sh` | Syncs `config/codex/` into `~/.codex/`, including `hooks.json` (agent status) |
+| iTerm2 (macOS) | `scripts/setup-iterm.sh` | Herdr-style iTerm: the "Herdr" profile, one tmux session per tab, the Files/Agents toolbelt panel, fonts and preferences (see below) |
 
 > Files copied into `$HOME` (`.zshrc`, `.zsh_aliases`, `.p10k.zsh`, `.vimrc`, `~/.claude/CLAUDE.md`, agents, skills) are **overwritten** on each run. Make changes here, not in the live copies.
 
@@ -58,7 +59,9 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 install.sh                  Entry point
 .p10k.zsh                   Powerlevel10k prompt config
 config/
-  .zshrc, .zsh_aliases      Zsh config
+  .zshrc, .zsh_aliases      Zsh config (zshrc wraps `codex` as `codex --no-daemon`)
+  .tmux.conf                tmux config (mouse, no status bar, prefix hint, per-tab iTerm identity)
+  iterm2/                   Herdr-style iTerm: tab launcher, profile generator, toolbelt panel
   claude/                   Claude Code user config (~/.claude)
     CLAUDE.md               Global instructions
     settings.json           Settings template (__HOME__ is substituted at install)
@@ -66,6 +69,7 @@ config/
     agents/                 Subagent definitions
     skills/                 Skills (deliver, tmux-*, pr-merge-ready, tracey, …)
     hooks/langfuse_hook.py  Stop hook for Langfuse tracing
+    hooks/agent-status      iTerm agent status hook (Claude and Codex); no-op outside iTerm
     statusline.sh           Status line script
     statusline-pricing.json Seed pricing table for the status line
   codex/                    Codex CLI user config (~/.codex)
@@ -85,6 +89,21 @@ Claude Code rewrites `~/.claude/settings.json` at runtime, so the template is me
 - Hook groups that invoke dotfiles-owned scripts (`langfuse_hook.py`) are replaced, not appended, so command-line changes propagate.
 
 `statusline-pricing.json` is only seeded if missing; refresh it with the `statusline-pricing-refresh` skill.
+
+## iTerm2 (macOS)
+
+An iTerm setup modelled on [Herdr](https://github.com/herdrdev/herdr)'s look, applied by `scripts/setup-iterm.sh`:
+
+- **Profile** `Herdr` (dynamic profile from `config/iterm2/herdr-profile.py`): Herdr's graphite colours, JetBrains Mono 14 Medium, Herdr's padding, and a hotkey window (Shift + the key left of 1, ISO keyboards) that slides down from the top of the screen. Each tab runs `config/iterm2/herdr-tab`: a new tmux session (`config/.tmux.conf`).
+- **Toolbelt panel** `config/iterm2/herdr_panels.py`, an iTerm AutoLaunch script serving web view tools on `127.0.0.1:47321`: **Workspace** (Files above Agents), plus **Files** and **Agents** on their own. Files is the active tab's folder (the tmux pane's, inside tmux), with git marks and a read-only preview; it never reads outside that folder. Agents lists every Claude Code and Codex agent with its status; click to jump to it.
+- **Agent status** comes from `~/.claude/hooks/agent-status`, run by Claude Code (`config/claude/settings.json`) and Codex (`config/codex/hooks.json`). It sets the agent's own tab's Session Status by `ITERM_SESSION_ID`. It replaces iTerm's own `cc-status` hook, which marks the active tab instead. Codex runs as `codex --no-daemon` (the `config/.zshrc` function, as Herdr launches it): Codex's shared daemon would run every tab's hooks with the first tab's identity.
+- **Preferences** written on each run: Minimal theme, `Herdr` as the default profile, Workspace in the toolbelt. A running iTerm applies them on restart.
+
+Manual, once per machine:
+
+1. iTerm: **Scripts > Manage > Install Python Runtime**, then restart iTerm (the panel needs it; `setup-iterm.sh` says when it is missing).
+2. **View > Show Toolbelt**.
+3. Codex: run `/hooks` and trust the hooks (again whenever their command line changes).
 
 ## Codex
 

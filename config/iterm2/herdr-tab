@@ -1,0 +1,8 @@
+#!/bin/sh
+# iTerm "Herdr" profile command: each tab is a new tmux session. Files and Agents live in the toolbelt.
+# iTerm starts this with a bare PATH, so look for Homebrew's tmux (Apple Silicon, then Intel).
+for tmux in /opt/homebrew/bin/tmux /usr/local/bin/tmux; do
+  [ -x "$tmux" ] && exec "$tmux" new-session
+done
+echo "herdr-tab: tmux not found; brew install tmux" >&2
+exec "${SHELL:-/bin/zsh}" -l

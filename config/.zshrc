@@ -42,3 +42,7 @@ alias gpop='git stash pop'
 [[ -f ~/.zsh_aliases ]] && source ~/.zsh_aliases
 
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# Codex without its shared daemon (as Herdr launches it): the daemon runs every tab's hooks with the
+# first tab's environment, so iTerm agent status would land on the wrong tab.
+codex() { command codex --no-daemon "$@"; }
