@@ -37,7 +37,15 @@ fi
 if ! $CLOUD; then
   # --- Git identity ---
   git config --global user.name  "Chris Bruford"
-  git config --global user.email "chrisbruford@gmail.com"
+  git config --global user.email "cbruford@jigsawcreate.com"
+  # Personal repos (github.com/chrisbruford/*): personal email and SSH key, whatever folder they are in.
+  cp "$DOTFILES_DIR/config/git/personal.gitconfig" "$HOME/.gitconfig-personal"
+  git config --global 'includeIf.hasconfig:remote.*.url:git@github.com:chrisbruford/**.path' "~/.gitconfig-personal"
+  git config --global 'includeIf.hasconfig:remote.*.url:https://github.com/chrisbruford/**.path' "~/.gitconfig-personal"
+  # gh wrapper (ahead of the real gh on PATH): personal token for chrisbruford/* repos.
+  mkdir -p "$HOME/.local/bin"
+  cp "$DOTFILES_DIR/config/bin/gh" "$HOME/.local/bin/gh"
+  chmod +x "$HOME/.local/bin/gh"
   git config --global core.editor "vim"
   git config --global pull.rebase false
   git config --global init.defaultBranch main

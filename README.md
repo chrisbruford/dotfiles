@@ -38,7 +38,8 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 
 | Step | Script | Result |
 | --- | --- | --- |
-| Git identity & defaults | `install.sh` | Global `user.name`/`email`, `main` default branch, `push.autoSetupRemote` (not in cloud mode) |
+| Git identity & defaults | `install.sh` | Global `user.name`/`email` (work), `main` default branch, `push.autoSetupRemote` (not in cloud mode) |
+| Personal repos | `install.sh`, `config/git/personal.gitconfig`, `config/bin/gh` | Repos with a `github.com/chrisbruford/*` remote get the personal email and SSH key `~/.ssh/id_ed25519` (`includeIf hasconfig`, any folder, worktrees included). The `gh` wrapper in `~/.local/bin` uses the personal account's token for those repos; the work account stays active for everything else |
 | Zsh | `scripts/setup-zsh.sh` | Installs zsh, tmux, oh-my-zsh, powerlevel10k, zsh-autosuggestions; sets zsh as login shell (not in cloud mode) |
 | Node | `scripts/setup-node.sh` | If `node` is not already available (on `PATH` or via an existing nvm), installs nvm and the LTS node and makes it the default; otherwise does nothing |
 | Node tools | `scripts/setup-node-tools.sh` | If `npm` is available, installs `typescript-language-server` and `typescript` (Claude `typescript-lsp` plugin) and `pyright` (Claude `pyright-lsp` plugin) into `~/.npm-global` (any missing ones only; on `PATH` via `config/.zshrc`, and kept across nvm node switches) |
@@ -61,6 +62,8 @@ install.sh                  Entry point
 config/
   .zshrc, .zsh_aliases      Zsh config (zshrc wraps `codex` as `codex --no-daemon`)
   .tmux.conf                tmux config (mouse, no status bar, prefix hint, per-tab iTerm identity)
+  git/personal.gitconfig    Git settings for chrisbruford/* repos (~/.gitconfig-personal)
+  bin/gh                    gh wrapper: personal token for chrisbruford/* repos (~/.local/bin/gh)
   iterm2/                   Herdr-style iTerm: tab launcher, profile generator, toolbelt panel
   claude/                   Claude Code user config (~/.claude)
     CLAUDE.md               Global instructions
