@@ -53,6 +53,9 @@ if ! $CLOUD; then
 
   # --- Zsh + oh-my-zsh + powerlevel10k ---
   "$DOTFILES_DIR/scripts/setup-zsh.sh"
+
+  # --- tldr command examples, non-fatal ---
+  "$DOTFILES_DIR/scripts/setup-tldr.sh" || echo "dotfiles: tldr setup failed, continuing" >&2
 fi
 
 # --- Node (via nvm), only if node isn't already available ---
