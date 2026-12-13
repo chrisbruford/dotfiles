@@ -2,5 +2,5 @@
 [user]
 	email = chrisbruford@gmail.com
 [core]
-	# -F /dev/null: ~/.ssh/config gives github.com the Jigsaw key, and ssh would offer it first.
+	# -F /dev/null: ~/.ssh/config gives github.com the work key, and ssh would offer it first.
 	sshCommand = ssh -F /dev/null -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519

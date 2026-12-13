@@ -51,8 +51,8 @@ class GhWrapperTest(unittest.TestCase):
                 self.assertEqual(self.run_gh(*args), "token=personal-token")
 
     def test_other_targets_keep_default(self):
-        for args in (["pr", "list", "-R", "jigsawtechltd/ems"],
-                     ["pr", "create", "-R", "jigsawtechltd/ems", "--body", "see https://github.com/chrisbruford/x"],
+        for args in (["pr", "list", "-R", "work-org/app"],
+                     ["pr", "create", "-R", "work-org/app", "--body", "see https://github.com/chrisbruford/x"],
                      ["api", "user"]):
             with self.subTest(args=args):
                 self.assertEqual(self.run_gh(*args), "token=none")
@@ -62,7 +62,7 @@ class GhWrapperTest(unittest.TestCase):
                          "token=personal-token")
 
     def test_work_origin_keeps_default(self):
-        self.assertEqual(self.run_gh("pr", "list", cwd=self.git_repo("git@github.com:jigsawtechltd/ems.git")),
+        self.assertEqual(self.run_gh("pr", "list", cwd=self.git_repo("git@github.com:work-org/app.git")),
                          "token=none")
 
     def test_explicit_token_is_kept(self):
