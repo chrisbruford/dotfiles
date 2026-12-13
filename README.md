@@ -31,7 +31,7 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 - `git`, `curl`, `sudo`
 - Linux: `apt-get` (Ubuntu/Debian)
 - macOS: Standard setup installs Homebrew if needed on supported Apple Silicon Macs. Run from a terminal to confirm the installation and enter your administrator password if prompted. Existing Homebrew installs can also be used on Intel Macs. [Homebrew installation guide](https://docs.brew.sh/Installation)
-- `python3` for the Claude Code steps
+- `python3` for the Claude Code and Codex CLI steps
 - Optional: `claude` and `codex` CLIs — their setup is skipped if not on `PATH`
 
 ## What it does
@@ -51,7 +51,7 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 | Vim | `install.sh` | Writes a minimal `~/.vimrc` |
 | Claude Code | `scripts/setup-claude.sh` | Syncs `config/claude/` into `~/.claude/` |
 | Claude plugins | `scripts/setup-claude-plugins.sh` | Installs plugins (and their marketplaces) listed in `config/claude/plugins.json` |
-| Codex CLI | `scripts/setup-codex.sh` | Syncs `config/codex/` into `~/.codex/`, including `hooks.json` (agent status) |
+| Codex CLI | `scripts/setup-codex.sh` | Syncs `config/codex/` into `~/.codex/`, including agent status hooks and a Claude Code-style footer |
 | iTerm2 (macOS) | `scripts/setup-iterm.sh` | Herdr-style iTerm: the "Herdr" profile, one tmux session per tab, the Files/Agents toolbelt panel, fonts and preferences (see below) |
 
 > Files copied into `$HOME` (`.zshrc`, `.zsh_aliases`, `.p10k.zsh`, `.vimrc`, `~/.claude/CLAUDE.md`, agents, skills) are **overwritten** on each run. Make changes here, not in the live copies.
@@ -78,6 +78,7 @@ config/
     statusline.sh           Status line script
     statusline-pricing.json Seed pricing table for the status line
   codex/                    Codex CLI user config (~/.codex)
+    statusline.py           Custom terminal footer using Codex session data
 scripts/
   setup-*.sh                Per-tool setup steps
   link-tools.sh             Links language servers onto the system PATH (cloud mode)
@@ -99,7 +100,7 @@ Claude Code rewrites `~/.claude/settings.json` at runtime, so the template is me
 
 An iTerm setup modelled on [Herdr](https://github.com/herdrdev/herdr)'s look, applied by `scripts/setup-iterm.sh`:
 
-- **Profile** `Herdr` (dynamic profile from `config/iterm2/herdr-profile.py`): Herdr's graphite colours, JetBrains Mono 14 Medium, Herdr's padding, and a hotkey window (Shift + the key left of 1, ISO keyboards) that slides down from the top of the screen. Each tab runs `config/iterm2/herdr-tab`: a new tmux session (`config/.tmux.conf`).
+- **Profile** `Herdr` (dynamic profile from `config/iterm2/herdr-profile.py`): Herdr's graphite colours, JetBrains Mono 14 Medium, Herdr's padding, and a hotkey window (the § key left of 1 on ISO keyboards) that slides down from the top of the screen. Each tab runs `config/iterm2/herdr-tab`: a new tmux session (`config/.tmux.conf`).
 - **Toolbelt panel** `config/iterm2/herdr_panels.py`, an iTerm AutoLaunch script serving web view tools on `127.0.0.1:47321`: **Workspace** (Files above Agents), plus **Files** and **Agents** on their own. Files is the active tab's folder (the tmux pane's, inside tmux), with git marks and a read-only preview; it never reads outside that folder. Agents lists every Claude Code and Codex agent with its status; click to jump to it.
 - **Agent status** comes from `~/.claude/hooks/agent-status`, run by Claude Code (`config/claude/settings.json`) and Codex (`config/codex/hooks.json`). It sets the agent's own tab's Session Status by `ITERM_SESSION_ID`. It replaces iTerm's own `cc-status` hook, which marks the active tab instead. Codex runs as `codex --no-daemon` (the `config/.zshrc` function, as Herdr launches it): Codex's shared daemon would run every tab's hooks with the first tab's identity.
 - **Preferences** written on each run: Minimal theme, `Herdr` as the default profile, Workspace in the toolbelt. A running iTerm applies them on restart.
@@ -113,6 +114,8 @@ Manual, once per machine:
 ## Codex
 
 Codex gets its own `AGENTS.md`, agent `.toml` files and Codex-specific skills. Skills shared with Claude Code (`azure-ad-sso`, `liberis-brand`, `pr-merge-ready`, `tracey`) are symlinked from `~/.claude/skills/` rather than duplicated.
+
+On versions with custom status line support, setup enables and selects the Claude Code-style footer. It shows the active model, a context bar, the Git repository and branch, and the 5-hour and weekly usage bars with reset times when Codex supplies them. The footer also shows Codex-reported cost or credits when available. Restart the CLI after installation to load the provider.
 
 ## Tests
 

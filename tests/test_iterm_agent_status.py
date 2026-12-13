@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the iTerm agent status hook, its Claude/Codex wiring and the toolbelt panel.
+"""Tests for the iTerm agent status hook, its Claude/Codex wiring, the Herdr profile and the toolbelt panel.
 
 Stdlib only, no network, no iTerm needed:
 
@@ -24,6 +24,7 @@ HOOK = REPO / "config" / "claude" / "hooks" / "agent-status"
 SETTINGS_TEMPLATE = REPO / "config" / "claude" / "settings.json"
 CODEX_HOOKS = REPO / "config" / "codex" / "hooks.json"
 PANELS = REPO / "config" / "iterm2" / "herdr_panels.py"
+PROFILE = REPO / "config" / "iterm2" / "herdr-profile.py"
 MERGE_SCRIPT = REPO / "scripts" / "merge-claude-settings.py"
 HOOK_CMD = "__HOME__/.claude/hooks/agent-status"
 
@@ -123,6 +124,17 @@ class WiringTests(unittest.TestCase):
         merged = merge.merge_hooks(live, {"Stop": [current], "PreToolUse": [current]})
         self.assertEqual(merged["Stop"], [user, current])
         self.assertEqual(merged["PreToolUse"], [current])
+
+
+class ProfileTests(unittest.TestCase):
+    def test_hotkey_uses_unmodified_iso_section_key(self):
+        generator = load(PROFILE, "herdr_profile")
+        profile, = generator.build(generator.PAL)["Profiles"]
+        self.assertTrue(profile["Has Hotkey"])
+        self.assertEqual(profile["HotKey Key Code"], 10)
+        self.assertEqual(profile["HotKey Modifier Flags"], 0)
+        self.assertEqual(profile["HotKey Characters"], "§")
+        self.assertEqual(profile["HotKey Characters Ignoring Modifiers"], "§")
 
 
 class PanelGuardTests(unittest.TestCase):
