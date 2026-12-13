@@ -3,6 +3,18 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# Make Homebrew available when the parent shell did not set up its PATH.
+if [[ "$OSTYPE" == darwin* ]] && ! command -v brew &>/dev/null; then
+  brew_prefix="${HOMEBREW_PREFIX:-/opt/homebrew}"
+  if [[ -z "${HOMEBREW_PREFIX:-}" && ! -x "$brew_prefix/bin/brew" && -x /usr/local/bin/brew ]]; then
+    brew_prefix=/usr/local
+  fi
+  if [[ -x "$brew_prefix/bin/brew" ]]; then
+    export PATH="$brew_prefix/bin:$brew_prefix/sbin:$PATH"
+  fi
+  unset brew_prefix
+fi
+
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="powerlevel10k/powerlevel10k"
 

@@ -30,7 +30,7 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 
 - `git`, `curl`, `sudo`
 - Linux: `apt-get` (Ubuntu/Debian)
-- macOS: [Homebrew](https://brew.sh)
+- macOS: Standard setup installs Homebrew if needed on supported Apple Silicon Macs. Run from a terminal to confirm the installation and enter your administrator password if prompted. Existing Homebrew installs can also be used on Intel Macs. [Homebrew installation guide](https://docs.brew.sh/Installation)
 - `python3` for the Claude Code steps
 - Optional: `claude` and `codex` CLIs — their setup is skipped if not on `PATH`
 
@@ -40,10 +40,12 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 | --- | --- | --- |
 | Git identity & defaults | `install.sh` | Global `user.name`/`email` (work), `main` default branch, `push.autoSetupRemote` (not in cloud mode) |
 | Personal repos | `install.sh`, `config/git/personal.gitconfig`, `config/bin/gh` | Repos with a `github.com/chrisbruford/*` remote get the personal email and SSH key `~/.ssh/id_ed25519` (`includeIf hasconfig`, any folder, worktrees included). The `gh` wrapper in `~/.local/bin` uses the personal account's token for those repos; the work account stays active for everything else |
+| Homebrew (macOS) | `install.sh`, `config/.zshrc` | In standard mode, uses existing Homebrew or runs its installer before setting up other tools. Adds Homebrew to the installer and Zsh paths when needed |
 | Zsh | `scripts/setup-zsh.sh` | Installs zsh, tmux, oh-my-zsh, powerlevel10k, zsh-autosuggestions; sets zsh as login shell (not in cloud mode) |
+| tldr | `scripts/setup-tldr.sh` | In standard mode, installs the Python client via pipx on macOS and Ubuntu/Debian. Installs pipx with Homebrew or apt if needed. Try `tldr tar` in a new shell. [tldr installation guide](https://tldr.sh/#installation) |
 | Node | `scripts/setup-node.sh` | If `node` is not already available (on `PATH` or via an existing nvm), installs nvm and the LTS node and makes it the default; otherwise does nothing |
 | Node tools | `scripts/setup-node-tools.sh` | If `npm` is available, installs `typescript-language-server` and `typescript` (Claude `typescript-lsp` plugin) and `pyright` (Claude `pyright-lsp` plugin) into `~/.npm-global` (any missing ones only; on `PATH` via `config/.zshrc`, and kept across nvm node switches) |
-| dotnet tools | `scripts/setup-dotnet-tools.sh` | On macOS with Homebrew (a prerequisite), installs the .NET SDK if missing. If `dotnet` is then available, installs the `csharp-ls` global tool (needed by the Claude `csharp-lsp` plugin); `~/.dotnet/tools` is added to `PATH` in `config/.zshrc` |
+| dotnet tools | `scripts/setup-dotnet-tools.sh` | On macOS, uses Homebrew to install the .NET SDK if missing. If `dotnet` is then available, installs the `csharp-ls` global tool (needed by the Claude `csharp-lsp` plugin); `~/.dotnet/tools` is added to `PATH` in `config/.zshrc` |
 | Shell config | `install.sh` | Copies `config/.zshrc`, `config/.zsh_aliases`, `config/.tmux.conf`, `.p10k.zsh` to `$HOME`; adds bash fallback aliases and an `exec zsh` hook to `~/.bashrc` (not in cloud mode) |
 | Tools on PATH | `scripts/link-tools.sh` | Cloud mode only: links the npm and dotnet tools above into `/usr/local/bin` |
 | Vim | `install.sh` | Writes a minimal `~/.vimrc` |

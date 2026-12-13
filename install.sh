@@ -34,7 +34,35 @@ if $CLOUD; then
   echo "dotfiles: cloud mode, applying Claude Code config and tools only"
 fi
 
+setup_homebrew() {
+  if command -v brew &>/dev/null; then
+    return 0
+  fi
+
+  local brew_prefix="${HOMEBREW_PREFIX:-/opt/homebrew}"
+  if [[ -z "${HOMEBREW_PREFIX:-}" && ! -x "$brew_prefix/bin/brew" && -x /usr/local/bin/brew ]]; then
+    brew_prefix=/usr/local
+  fi
+
+  if [[ ! -x "$brew_prefix/bin/brew" ]]; then
+    echo "dotfiles: installing Homebrew..."
+    local brew_installer
+    brew_installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    /bin/bash -c "$brew_installer"
+  fi
+
+  if [[ ! -x "$brew_prefix/bin/brew" ]]; then
+    echo "dotfiles: Homebrew executable missing at $brew_prefix/bin/brew" >&2
+    return 1
+  fi
+  export PATH="$brew_prefix/bin:$brew_prefix/sbin:$PATH"
+}
+
 if ! $CLOUD; then
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    setup_homebrew
+  fi
+
   # --- Git identity ---
   git config --global user.name  "Chris Bruford"
   git config --global user.email "cbruford@jigsawcreate.com"
@@ -53,6 +81,9 @@ if ! $CLOUD; then
 
   # --- Zsh + oh-my-zsh + powerlevel10k ---
   "$DOTFILES_DIR/scripts/setup-zsh.sh"
+
+  # --- tldr command examples, non-fatal ---
+  "$DOTFILES_DIR/scripts/setup-tldr.sh" || echo "dotfiles: tldr setup failed, continuing" >&2
 fi
 
 # --- Node (via nvm), only if node isn't already available ---
