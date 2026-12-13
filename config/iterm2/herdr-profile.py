@@ -47,14 +47,14 @@ def build(pal):
         "Selection Color": color(pal["selection"]),
         "Selected Text Color": color(pal["foreground"]),
         "Link Color": color(pal["ansi"][4]),
-        # Hotkey window: Shift + the key left of 1 (ISO § key, key code 10; ± with Shift) slides a
+        # Hotkey window: the key left of 1 (ISO § key, key code 10) slides a
         # chromeless full-width window down from the top of the screen with the cursor, and back up.
         # Window Type applies to every Herdr window, not only the hotkey one.
         "Has Hotkey": True,
         "HotKey Key Code": 10,
-        "HotKey Modifier Flags": 131072,  # Shift
-        "HotKey Characters": "±",
-        "HotKey Characters Ignoring Modifiers": "±",
+        "HotKey Modifier Flags": 0,
+        "HotKey Characters": "§",
+        "HotKey Characters Ignoring Modifiers": "§",
         "HotKey Activated By Modifier": False,
         "HotKey Modifier Activation": 0,
         "HotKey Alternate Shortcuts": [],
