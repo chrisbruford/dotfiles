@@ -31,6 +31,7 @@ STUBS = {
     "chsh": "",
     "apt-get": "",
     "brew": "",  # macOS takes the brew path where Linux takes apt-get
+    "defaults": "",
     "pipx": textwrap.dedent(
         """\
         if [ "$*" = "install tldr" ]; then
@@ -89,11 +90,14 @@ class InstallRun:
         for d in (self.home, self.bin_dir, self.stub_dir, self.log_dir):
             d.mkdir()
         for name, body in STUBS.items():
-            stub = self.stub_dir / name
-            stub.write_text(
-                f'#!/bin/bash\necho "$*" >> "{self.log_dir}/{name}.log"\n{body}\n'
-            )
-            stub.chmod(0o755)
+            self.stub(name, body)
+
+    def stub(self, name, body):
+        stub = self.stub_dir / name
+        stub.write_text(
+            f'#!/bin/bash\necho "$*" >> "{self.log_dir}/{name}.log"\n{body}\n'
+        )
+        stub.chmod(0o755)
 
     def run(self, *args, extra_env=None):
         env = {
@@ -204,6 +208,43 @@ class DefaultModeTests(unittest.TestCase):
         self.assertEqual(install.calls("pipx"), expected_calls)
         self.assertEqual(
             (install.home / ".local" / "bin" / "tldr").is_file(), tldr_is_missing
+        )
+
+    def test_macos_bootstraps_homebrew_once_and_uses_it_in_setup(self):
+        install = self.install
+        prefix = install.home / "Homebrew prefix"
+        install.path = os.pathsep.join([str(install.stub_dir), "/usr/bin", "/bin"])
+        (install.stub_dir / "python3").symlink_to(sys.executable)
+        (install.stub_dir / "brew").unlink()
+        install.stub("uname", "echo Darwin")
+        install.stub(
+            "curl",
+            textwrap.dedent(
+                """\
+                cat <<'INSTALLER'
+                mkdir -p "$HOMEBREW_PREFIX/bin"
+                printf '#!/bin/bash\\nexit 0\\n' > "$HOMEBREW_PREFIX/bin/brew"
+                chmod +x "$HOMEBREW_PREFIX/bin/brew"
+                INSTALLER
+                """
+            ),
+        )
+        install.stub(
+            "node",
+            'command -v brew > "$HOME/brew-path"\necho v22.0.0',
+        )
+
+        for _ in range(2):
+            result = install.run(extra_env={"HOMEBREW_PREFIX": str(prefix)})
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(
+                (install.home / "brew-path").read_text().strip(),
+                str(prefix / "bin" / "brew"),
+            )
+
+        self.assertEqual(
+            install.calls("curl"),
+            ["-fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"],
         )
 
 
