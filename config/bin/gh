@@ -1,0 +1,35 @@
+#!/bin/bash
+# gh wrapper: runs the real gh with the personal account's token when the target repo is
+# chrisbruford/*, so the work account can stay active. An explicit GH_TOKEN is left alone.
+# Target: --repo/-R, a github.com URL or `repos/<owner>/...` argument, GH_REPO, else origin.
+PERSONAL=chrisbruford
+
+real=
+IFS=:
+for d in $PATH; do
+  if [[ -x "$d/gh" && ! "$d/gh" -ef "$0" ]]; then real="$d/gh"; break; fi
+done
+unset IFS
+if [[ -z "$real" ]]; then echo "gh wrapper: no other gh on PATH" >&2; exit 127; fi
+
+target= prev=
+for a in "$@"; do
+  case "$prev" in -R|--repo) target=$a ;; esac
+  case "$a" in
+    --repo=*) target=${a#--repo=} ;;
+    https://github.com/*|github.com/*|repos/*|/repos/*) [[ -z "$target" ]] && target=$a ;;
+  esac
+  prev=$a
+done
+[[ -z "$target" ]] && target=${GH_REPO:-}
+[[ -z "$target" ]] && target=$(git remote get-url origin 2>/dev/null)
+
+target=${target#*github.com[:/]}
+target=${target#/}
+target=${target#repos/}
+owner=$(printf '%s' "${target%%/*}" | tr '[:upper:]' '[:lower:]')
+
+if [[ "$owner" == "$PERSONAL" && -z "${GH_TOKEN:-}" ]]; then
+  token=$("$real" auth token --user "$PERSONAL" 2>/dev/null) && [[ -n "$token" ]] && export GH_TOKEN=$token
+fi
+exec "$real" "$@"
