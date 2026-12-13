@@ -169,24 +169,53 @@ async def git_marks(root):
                 marks[path[len(prefix):]] = ("A" if xy == "??" or "A" in xy else "U" if "U" in xy
                                              else "D" if "D" in xy else "M")
     marks_cache.clear()
-    marks_cache[root] = (time.time(), marks)
-    return marks
+    marks_cache[root] = (time.time(), roll_up(marks))
+    return marks_cache[root][1]
+
+
+def roll_up(files):
+    """File marks -> (marks for each changed file and folder, the folders). A folder is A or D when
+    every change under it is, U when any is a conflict, else M."""
+    kids = {}
+    for path, m in files.items():
+        parts = path.split("/")
+        for i in range(1, len(parts)):
+            kids.setdefault("/".join(parts[:i]), set()).add(m)
+    marks = dict(files)
+    for d, ms in kids.items():
+        marks[d] = "U" if "U" in ms else next(iter(ms)) if len(ms) == 1 else "M"
+    return marks, set(kids)
+
+
+def deleted_children(marks, dirs):
+    """Folder -> entries for its deleted files and folders, which are no longer on disk to list."""
+    gone = {}
+    for path, m in marks.items():
+        if m == "D":
+            parent, _, name = path.rpartition("/")
+            gone.setdefault(parent, []).append({"name": name, "dir": path in dirs})
+    return gone
 
 
 async def tree(app, opened):
     root = await active_root(app)
     if not root or not os.path.isdir(root):
         return {"root": None}
+    marks, dirs = await git_marks(root)
+    gone = deleted_children(marks, dirs)
     entries, total = {}, 0
     for rel in [""] + sorted(opened):
         p = inside(root, rel)
-        items = await asyncio.to_thread(listdir, p) if p and os.path.isdir(p) else None
+        items = await asyncio.to_thread(listdir, p) if p and os.path.isdir(p) else [] if p and rel in gone else None
         if items is None:
             continue
+        have = {i["name"] for i in items}
+        items += [g for g in gone.get(rel, []) if g["name"] not in have and not os.path.lexists(os.path.join(p, g["name"]))]
+        items.sort(key=lambda x: (not x["dir"], x["name"].casefold()))
         entries[rel] = items[:max(0, TOTAL - total)]
         total += len(entries[rel])
     return {"root": root, "name": os.path.basename(root.rstrip("/")) or root, "entries": entries,
-            "limited": total >= TOTAL, "marks": await git_marks(root)}
+            "limited": total >= TOTAL, "marks": marks}
 
 
 async def preview(app, rel):
@@ -313,7 +342,7 @@ body{display:flex;flex-direction:column;height:100vh}
 .row:hover{background:var(--hover)}
 .row svg{flex:none}.chev{width:12px;height:12px;color:var(--dim)}.ico{width:14px;height:14px;color:var(--muted)}
 .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mark{font-size:11px;color:var(--blocked)}.mark.A{color:var(--green)}.mark.D,.mark.U{color:var(--red)}
+.mark{font-size:11px}.M{color:var(--working)}.A{color:var(--green)}.D,.U{color:var(--red)}.name.D{text-decoration:line-through}
 #preview{flex:1;min-height:0;overflow:auto;margin:0;padding:6px 14px 14px;font:12px/1.5 "JetBrains Mono",monospace;
 color:#d2d4d9;user-select:text;cursor:text;counter-reset:l}
 #preview span{display:block;white-space:pre}#preview span::before{counter-increment:l;content:counter(l);
@@ -332,7 +361,7 @@ function rows(prefix,depth,out){
     const p=prefix?prefix+"/"+e.name:e.name, on=open.has(p), m=data.marks[p];
     out.push('<div class="row" data-p="'+esc(p)+'" data-dir="'+(e.dir?1:0)+'" style="padding-left:'+(8+depth*18)+'px">'
       +(e.dir?(on?DOWN:RIGHT):'<div style="width:12px;flex:none"></div>')+(e.dir?FOLDER:FILE)
-      +'<div class="name">'+esc(e.name)+'</div>'+(m?'<div class="mark '+m+'">'+m+'</div>':'')+'</div>');
+      +'<div class="name '+(m||'')+'">'+esc(e.name)+'</div>'+(m?'<div class="mark '+m+'">'+(e.dir?'●':m)+'</div>':'')+'</div>');
     if(e.dir&&on) rows(p,depth+1,out);
   }
   return out;
