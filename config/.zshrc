@@ -58,3 +58,14 @@ alias gpop='git stash pop'
 # Codex without its shared daemon (as Herdr launches it): the daemon runs every tab's hooks with the
 # first tab's environment, so iTerm agent status would land on the wrong tab.
 codex() { command codex --no-daemon "$@"; }
+
+# Shift+Enter inserts a newline. tmux sends Shift+Enter only to apps that ask for extended keys,
+# so ask (modifyOtherKeys 1) while zle edits a line, and stop before the command runs.
+autoload -Uz add-zle-hook-widget
+_extkeys_on()  { printf '\e[>4;1m'; }
+_extkeys_off() { printf '\e[>4;0m'; }
+add-zle-hook-widget line-init _extkeys_on
+add-zle-hook-widget line-finish _extkeys_off
+_insert_newline() { LBUFFER+=$'\n'; }
+zle -N _insert_newline
+bindkey '^[[27;2;13~' _insert_newline
