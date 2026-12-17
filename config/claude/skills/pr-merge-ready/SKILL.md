@@ -1,8 +1,8 @@
 ---
 name: pr-merge-ready
 description: >
-  Review a GitHub PR with a skeptical eye, address review comments that have merit,
-  fix CI failures (reporting on ones that can't be fixed), update the branch if it
+  Review a GitHub PR with a skeptical eye, reply to every review comment, fix valid
+  findings and CI failures (reporting any that remain), update the branch if it
   is behind base, and verify the PR is in a mergeable state. Accepts --monitor to
   continuously poll for new failures and comments in the background.
 argument-hint: "<pr-url-or-number> [--monitor] [--interval <minutes>m]"
@@ -10,7 +10,7 @@ argument-hint: "<pr-url-or-number> [--monitor] [--interval <minutes>m]"
 
 # PR Merge Readiness
 
-Bring a pull request to a mergeable state: update the branch, fix CI, address meritorious review comments, and report on anything that needs human intervention.
+Bring a pull request to a mergeable state. Update the branch, fix CI, address valid findings, reply to reviewers and report anything that needs human intervention.
 
 ## Input
 
@@ -40,11 +40,11 @@ author,isDraft,reviewDecision,statusCheckRollup,files,additions,deletions,commit
 
 gh pr checks "$PR_NUMBER" --repo "$OWNER/$REPO" 2>&1
 
-gh api "repos/$OWNER/$REPO/pulls/$PR_NUMBER/reviews" 2>&1
+gh api --paginate "repos/$OWNER/$REPO/pulls/$PR_NUMBER/reviews" 2>&1
 
-gh api "repos/$OWNER/$REPO/pulls/$PR_NUMBER/comments" 2>&1
+gh api --paginate "repos/$OWNER/$REPO/pulls/$PR_NUMBER/comments" 2>&1
 
-gh api "repos/$OWNER/$REPO/issues/$PR_NUMBER/comments" 2>&1
+gh api --paginate "repos/$OWNER/$REPO/issues/$PR_NUMBER/comments" 2>&1
 ```
 
 From the results, build a mental model of:
@@ -87,7 +87,9 @@ Report: "Branch updated — merged N commit(s) from base."
 
 ## Phase 3 — Address Review Comments
 
-Fetch all review comments and issue-level comments (already done in Phase 1). For each **unresolved thread**:
+**Post a GitHub reply to every unresolved review comment, whether or not you change the code.** Include inline threads, findings in review summaries and issue-level comments. A commit alone does not count as a reply.
+
+Check existing replies first, including on reruns and in monitor mode. Skip resolved threads and avoid repeating an answer unless there is new feedback or the outcome changes. Never reply to your own updates.
 
 ### Skepticism filter
 
@@ -101,8 +103,6 @@ A comment does **not** have merit if it is:
 
 - Purely stylistic with no convention backing
 - A drive-by opinion ("I'd prefer…") without a concrete defect
-- Already addressed in a later commit on the same thread
-- Resolved/outdated (the code it refers to no longer exists in the diff)
 
 ### Action for comments that pass the filter
 
@@ -111,16 +111,20 @@ A comment does **not** have merit if it is:
 3. Do not gold-plate: fix only what the comment identifies.
 4. Commit the fix in the repo's commit format. Most repos run commitlint with Conventional Commits: use a real type (`fix:`, `test:`, `refactor:`, `docs:`, `chore:`), never `address review:`, start the subject with a lower-case word, keep the header at or under 100 characters, and put the review context in the body. Example: `fix: reject an empty name in the record form` with the body `Addresses the review comment on RecordForm.vue.`
 
-### Responding to comments you do NOT fix
+### Reply to each comment
 
-For comments you judge to lack merit, post a polite, specific rebuttal explaining why no change is needed. Use:
+- **Fixed** — Verify and push the fix, then explain what changed and cite the commit SHA. If an earlier commit already fixed the issue, reply with that commit and explain how it addresses the concern.
+- **No change** — Answer the question or explain politely and specifically why no change is needed. Cite the relevant code or evidence.
+- **Blocked** — Explain what prevents the fix and what is still needed. Keep the finding open.
+
+Reply in the original inline thread using its top-level comment ID as `COMMENT_ID`.
 
 ```bash
 gh api "repos/$OWNER/$REPO/pulls/$PR_NUMBER/comments/$COMMENT_ID/replies" \
   -X POST -f body="<your reply>"
 ```
 
-For issue-level comments:
+For issue-level comments and findings in review summaries, post a PR conversation comment linking to the original feedback. Address each point.
 
 ```bash
 gh api "repos/$OWNER/$REPO/issues/$PR_NUMBER/comments" \
@@ -129,11 +133,7 @@ gh api "repos/$OWNER/$REPO/issues/$PR_NUMBER/comments" \
 
 ### Summarise comment work
 
-After processing all threads, report:
-
-- N comments addressed with code changes
-- N comments rebutted with explanation
-- N comments skipped (already resolved / duplicate)
+Verify that GitHub accepted each reply. Report any failed or missing reply with a link to the comment and keep it pending in the final report.
 
 ---
 
@@ -238,9 +238,10 @@ After all phases, report a concise summary:
 - ✗ <check-name> — <cannot-fix reason>   (if any unfixable failures remain)
 
 **Review comments**
-- Addressed: N (code changed)
-- Rebutted: N (no change needed — explanation posted)
-- Remaining: N (not yet addressed — see below)
+- N fixed with a reply citing the commit
+- N answered without a code change
+- N skipped as resolved or already answered
+- N still need a fix or a reply (include links and reasons)
 
 **Remaining blockers** (if any)
 - <description of each thing that needs human action>
