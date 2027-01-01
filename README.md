@@ -51,7 +51,7 @@ Run the dotfiles step after anything else in the setup script that installs `nod
 | Vim | `install.sh` | Writes a minimal `~/.vimrc` |
 | Claude Code | `scripts/setup-claude.sh` | Syncs `config/claude/` into `~/.claude/` |
 | Claude plugins | `scripts/setup-claude-plugins.sh` | Installs plugins (and their marketplaces) listed in `config/claude/plugins.json` |
-| Codex CLI | `scripts/setup-codex.sh` | Syncs `config/codex/` into `~/.codex/`, including agent status hooks and a Claude Code-style footer |
+| Codex CLI | `scripts/setup-codex.sh` | Syncs `config/codex/` into `~/.codex/` (skills into `~/.agents/skills/`), including agent status hooks and a Claude Code-style footer |
 | iTerm2 (macOS) | `scripts/setup-iterm.sh` | Herdr-style iTerm: the "Herdr" profile, one tmux session per tab, the Files/Agents toolbelt panel, fonts and preferences (see below) |
 
 > Files copied into `$HOME` (`.zshrc`, `.zsh_aliases`, `.p10k.zsh`, `.vimrc`, `~/.claude/CLAUDE.md`, agents, skills) are **overwritten** on each run. Make changes here, not in the live copies.
@@ -113,7 +113,7 @@ Manual, once per machine:
 
 ## Codex
 
-Codex gets its own `AGENTS.md`, agent `.toml` files and Codex-specific skills. Skills shared with Claude Code (`azure-ad-sso`, `code-flow`, `liberis-brand`, `pr-merge-ready`, `tracey`) are symlinked from `~/.claude/skills/` rather than duplicated.
+Codex gets its own `AGENTS.md`, agent `.toml` files and Codex-specific skills. Skills shared with Claude Code (`azure-ad-sso`, `code-flow`, `liberis-brand`, `pr-merge-ready`, `tracey`) are symlinked from `~/.claude/skills/` rather than duplicated. Both kinds go in `~/.agents/skills/`, the personal skills folder that Codex documents. If a shared skill is already a real folder there, setup moves it to `~/.agents/replaced-<skill>.*/` first.
 
 On versions with custom status line support, setup enables and selects the Claude Code-style footer. It shows the active model, a context bar, the Git repository and branch, and the 5-hour and weekly usage bars with reset times when Codex supplies them. The footer also shows Codex-reported cost or credits when available. Restart the CLI after installation to load the provider.
 
