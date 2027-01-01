@@ -9,7 +9,7 @@ trap 'ab close >/dev/null || true' EXIT
 theme() { ab eval "document.documentElement.dataset.theme='$1'" >/dev/null; }
 width() { ab eval "'$1: page is '+document.documentElement.scrollWidth+'px in a '+innerWidth+'px window'"; }
 
-ab open "file://$page" >/dev/null
+ab open "file://$page" >/dev/null || { echo "cannot start the browser: run this outside the sandbox, and check that agent-browser is installed" >&2; exit 1; }
 ab set viewport 1200 1000 >/dev/null
 ab wait 1000 >/dev/null
 theme light
@@ -17,7 +17,7 @@ width desktop
 ab screenshot "$out/1-top-light.png" >/dev/null
 n=$(ab eval "document.querySelectorAll('#cases button').length")
 for ((i = 0; i < n; i++)); do
-  ab eval "document.querySelectorAll('#cases button')[$i].click(); scrollTo(0,0); 'case $i: '+document.querySelectorAll('#flow .off').length+' rows do not run, undefined on page: '+/undefined|NaN/.test(document.body.innerText)"
+  ab eval "document.querySelectorAll('#cases button')[$i].click(); scrollTo(0,0); 'case $i: '+document.querySelectorAll('#flow .off').length+' rows do not run, undefined in the text: '+[...document.querySelectorAll('h1,h3,p,.map,#cases,.name')].some(e=>{const c=e.cloneNode(true);c.querySelectorAll('code').forEach(x=>x.remove());return /undefined|NaN/.test(c.textContent)})"
   # In slices, because one full-page picture is too tall to read.
   ab set viewport 1200 2400 >/dev/null
   tall=$(ab eval "document.documentElement.scrollHeight")

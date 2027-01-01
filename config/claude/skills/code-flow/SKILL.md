@@ -30,7 +30,7 @@ If `examples/` exists on this machine, read a `flow.json` in it before you write
 5. **Write `flow.json`** in the scratchpad, by the rules below.
 6. **Build:** `python3 -I <skill-dir>/scripts/build.py flow.json index.html --repo <repo>`. Fix every problem it lists until it prints `ok`.
 7. **Read each row against its code.** The script cannot check meaning. For each `say`, look at the featured line only and ask: does this line do that? See "Say only what the line does".
-8. **Look at it:** `bash <skill-dir>/scripts/shots.sh index.html shots`, then read the screenshots. Each case is saved in parts, top to bottom: check that the right rows are dimmed in each. Also look for clipped text, overlaps and map labels that are too long.
+8. **Look at it:** `bash <skill-dir>/scripts/shots.sh index.html shots`, then read the screenshots. It starts a browser with `agent-browser`, so a sandbox can block it: ask to run it outside. If you cannot, say in the report that nobody has looked at the page. Each case is saved in parts, top to bottom: check that the right rows are dimmed in each. Also look for clipped text, overlaps and map labels that are too long.
 9. **Publish it as an artifact.** Read the artifact guide (topic `pages`) first if you have not done so in this session. Artifacts start private. If there is no artifact tool, give the path of the file.
 10. **Report** in a few lines: the link, the one-sentence answer, the example you followed, and anything you did not read or are not sure of. Do not repeat the steps in chat.
 

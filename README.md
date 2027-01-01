@@ -113,7 +113,7 @@ Manual, once per machine:
 
 ## Codex
 
-Codex gets its own `AGENTS.md`, agent `.toml` files and Codex-specific skills. Skills shared with Claude Code (`azure-ad-sso`, `liberis-brand`, `pr-merge-ready`, `tracey`) are symlinked from `~/.claude/skills/` rather than duplicated.
+Codex gets its own `AGENTS.md`, agent `.toml` files and Codex-specific skills. Skills shared with Claude Code (`azure-ad-sso`, `code-flow`, `liberis-brand`, `pr-merge-ready`, `tracey`) are symlinked from `~/.claude/skills/` rather than duplicated.
 
 On versions with custom status line support, setup enables and selects the Claude Code-style footer. It shows the active model, a context bar, the Git repository and branch, and the 5-hour and weekly usage bars with reset times when Codex supplies them. The footer also shows Codex-reported cost or credits when available. Restart the CLI after installation to load the provider.
 
