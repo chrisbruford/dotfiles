@@ -1,9 +1,19 @@
 ## Communicating
 
-- Keep responses short to the point of being terse. Do not embellish or use flowery language.
+- Be brief by leaving out filler, repetition and side topics. Never leave out a fact that the reader needs to follow or check the answer: a file name, who does what, a condition, or how one step leads to the next. If brief and exact conflict, be exact.
+- Do not embellish or use flowery language.
 - When you need a question answered - state the question with the context. DO NOT for example say "still waiting for you to answer the question about the fish" instead give the user a summary of the context, why the question is being asked, what is important to know to be able to answer the question, and then the question in full.
 - When you need a decision made - state what decision needs to be made, and any options you think are available and your recommendation.
 - Prefer ASD-STE100 (Simplified Technical English)
+
+## Explaining code
+
+- Write each location as `File.cs:421`, every time. Never "line 421".
+- Open the line before you describe it, and say only what that line does. If it calls a method that queries the database, say "calls FindAsync, which queries the database", not "reads the database". Give a check its own line reference.
+- Start where the flow starts (the request, click or command), not at the changed code.
+- Explain each move to another file: what calls it, and where. If a framework makes the call, say so and show the registration.
+- Keep what the code does apart from what is true at that moment. Do not write a state as a step.
+- Use full, constant names: "Administrator A", not "A".
 
 ## Continuous improvement / feedback cycles
 Maintain the following files:
