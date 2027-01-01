@@ -16,7 +16,7 @@ cp "$CODEX_SRC/AGENTS.md" "$CODEX_DIR/AGENTS.md"
 cp "$CODEX_SRC/agents/"*.toml "$CODEX_DIR/agents/"
 
 # --- Skills shared with Claude Code: symlink rather than duplicate ---
-for skill in azure-ad-sso liberis-brand pr-merge-ready tracey; do
+for skill in azure-ad-sso code-flow liberis-brand pr-merge-ready tracey; do
   ln -sfn "$HOME/.claude/skills/$skill" "$CODEX_DIR/skills/$skill"
 done
 
